@@ -9,12 +9,12 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
-		"@tldraw/assets": "^5.4.2",
-		"@tldraw/sync": "^5.4.2",
+		"@tldraw/assets": "^5.7.0",
+		"@tldraw/sync": "^5.7.0",
 		"qrcode-generator": "^2.0.4",
 		"react": "^19.3.0",
 		"react-dom": "^19.3.0",
-		"tldraw": "^5.4.2"
+		"tldraw": "^5.7.0"
 	},
 	"devDependencies": {
 		"@vitejs/plugin-react": "^6.1.1",
