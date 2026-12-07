@@ -102,7 +102,7 @@ const REGIONS = {
 	p3: { x: 1390, y: 570, w: 370, h: 360, cols: 1 },
 	p4: { x: 830, y: 570, w: 530, h: 360, cols: 2 },
 	p5: { x: 440, y: 570, w: 360, h: 360, cols: 1 },
-	p6: { x: 40, y: 570, w: 370, h: 360, cols: 1 },
+	p6: { x: 40, y: 570, w: 370, h: 360, cols: 2 },
 }
 const MAP_LABEL = { front: 'Start', p1: 'The problem & background', p2: 'The workflow & the study', p3: 'How it evolved', p4: 'Results', p5: 'What it means', p6: 'The research record' }
 const TINT = { front: '#f3ece2', p1: '#efe7f6', p2: '#e6f1ea', p3: '#fbeee2', p4: '#fbe7e4', p5: '#e7eef8', p6: '#efece6' }

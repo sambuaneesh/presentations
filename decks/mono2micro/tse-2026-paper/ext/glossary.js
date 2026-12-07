@@ -126,6 +126,45 @@ function ToyBonferroni() {
 }
 
 // ------------------------------------------------------------------ the glossary
+
+// ------------------------------------------------------------------ pruning for the internal rating: class moves
+// Illustrative toy shop (not a benchmark system, not a real candidate). Moves are computed, not typed.
+const SHOP = {
+	X: { runs: 6, services: [['Order', 'OrderItem', 'Payment'], ['Product', 'Stock'], ['Customer', 'Address']] },
+	Y: { runs: 2, services: [['Order', 'OrderItem'], ['Payment', 'Customer', 'Address'], ['Product', 'Stock']] },
+	Z: { runs: 1, services: [['Order', 'Customer'], ['OrderItem', 'Product', 'Stock'], ['Payment', 'Address']] },
+}
+const SHOP_COLOR = ['#2f6fb5', '#2e9e6e', '#c0578e']
+function perms(n) { if (n <= 1) return [[0]]; const out = []; for (const p of perms(n - 1)) for (let i = 0; i <= p.length; i++) out.push([...p.slice(0, i), n - 1, ...p.slice(i)]); return out }
+// fewest classes that must move to turn decomposition a into b, over every one-to-one pairing of services
+export function classMoves(a, b) {
+	const n = Math.max(a.length, b.length), A = [...a, ...Array(n - a.length).fill([])], Bs = [...b, ...Array(n - b.length).fill([])]
+	const total = a.flat().length
+	let best = -1, pairing = null
+	for (const p of perms(n)) {
+		const kept = A.reduce((acc, s, i) => acc + s.filter((c) => Bs[p[i]].includes(c)).length, 0)
+		if (kept > best) { best = kept; pairing = p }
+	}
+	return { moves: total - best, pairing }
+}
+function ShopRow({ name }) {
+	const d = SHOP[name], home = (c) => SHOP.X.services.findIndex((s) => s.includes(c))
+	return html`<div style=${{ display: 'flex', alignItems: 'center', gap: 12, margin: '0 0 10px' }}>
+		<div style=${{ width: 150, fontFamily: F.sans, fontSize: 18 }}><b>${name}</b> · ${d.runs} run${d.runs > 1 ? 's' : ''}</div>
+		${d.services.map((s, i) => html`<div key=${i} style=${{ border: `2px solid ${C.line}`, borderRadius: 10, padding: '4px 6px', display: 'flex', gap: 4, flexWrap: 'wrap', background: '#fffdf8' }}>
+			${s.map((c) => html`<span key=${c} style=${{ padding: '1px 8px', borderRadius: 999, fontFamily: F.sans, fontSize: 15, color: '#fff', background: SHOP_COLOR[home(c)] }}>${c}</span>`)}</div>`)}
+	</div>`
+}
+function ToyMoves() {
+	const xy = classMoves(SHOP.X.services, SHOP.Y.services).moves, xz = classMoves(SHOP.X.services, SHOP.Z.services).moves, yz = classMoves(SHOP.Y.services, SHOP.Z.services).moves
+	return html`<div>
+		${P('An illustrative seven-class shop, three decompositions. Each class keeps the colour of its service in X, so a class whose colour differs from its neighbours has moved.', { fontSize: 19 })}
+		${['X', 'Y', 'Z'].map((n) => html`<${ShopRow} key=${n} name=${n} />`)}
+		${Table(['pair', 'class moves', 'near-copies?'], [['X and Y', String(xy), xy <= 2 ? 'yes' : 'no'], ['X and Z', String(xz), xz <= 2 ? 'yes' : 'no'], ['Y and Z', String(yz), yz <= 2 ? 'yes' : 'no']], { align: ['left', 'right', 'left'], size: 18 })}
+		${P(html`X and Y: pair Order·OrderItem·Payment with Order·OrderItem, and so on; only <b>Payment</b> sits outside its partner service, so one move. Z mixes classes from all three of X's services, so no pairing keeps more than ${7 - xz} classes in place.`, { fontSize: 19 })}
+	</div>`
+}
+
 export const GLOSSARY = {
 	// ---- the domain
 	monolith: {
@@ -394,7 +433,7 @@ export const GLOSSARY = {
 	'capability-map': {
 		term: 'Capability map', family: 'workflow',
 		short: 'The domain extractor\'s proposal: 3–10 business capabilities and one capability per class, with a confidence.',
-		body: () => P('Explicitly provisional: one semantic lens for the generator, not ground truth. For Spring PetClinic: Owner, Pet, Visit and Veterinarian Management, System Infrastructure, Domain Model Foundations.'),
+		body: () => P('Explicitly provisional: one semantic lens for the generator, not a reference. For Spring PetClinic: Owner, Pet, Visit and Veterinarian Management, System Infrastructure, Domain Model Foundations.'),
 		source: '§III-B (2)', see: ['strategies', 'v-measure'],
 	},
 	strategies: {
@@ -412,19 +451,20 @@ export const GLOSSARY = {
 	repair: {
 		term: 'Repair', family: 'workflow',
 		short: 'Deterministic clean-up of each generated candidate so that every class is assigned exactly once, by construction.',
-		body: () => List(['unknown class names and repeated assignments are removed', 'references to non-existent evidence are replaced by the IDs of the service\'s classes', 'any class the model omitted goes to a catch-all service']),
+		body: () => List(['unknown and repeated classes are removed, as are dependencies on services that do not exist', 'citations of evidence that does not exist are removed; a service left with none cites its own classes', 'any class the model left out goes to one additional service']),
 		source: '§III-B (3)', see: ['validity', 'quality-gate'],
 	},
 	'quality-gate': {
 		term: 'Quality gate', family: 'workflow',
-		short: 'Structural checks a candidate must pass: non-empty services, at least three of them, names and responsibilities present; cyclic service dependencies are flagged.',
-		body: () => P('Candidates that pass are always preferred to those that fail.'),
+		short: 'Structural constraints a candidate must satisfy: every class exactly once, only existing classes, at least three services, each with a unique name, a class, a responsibility and a valid evidence citation, and dependencies only on other existing services.',
+		body: () => P('Candidates that break a constraint are set aside, unless all of them do; then all are kept and each score is halved. Cyclic dependencies between services are allowed and raise no flag.'),
 		source: '§III-C', see: ['validity', 'composite'],
 	},
 	composite: {
 		term: 'Composite score', family: 'workflow',
 		short: 'How the evaluator ranks candidates: a weighted mean of three reference-free measures.',
-		formula: 'score = (0.3·CMod + 0.2·CiD + 0.2·MF) / 0.7',
+		formula: 'S = 3/7·CMod + 2/7·CiD + 2/7·MF',
+		body: () => P('Recorded but not optimised: domain alignment (agreement with the capability map) and the distance between candidates. A candidate is flagged if CMod, CiD or domain alignment is below 50, MF below 40, or one service holds more than 40% of the classes.'),
 		source: '§III-C', see: ['mf', 'cmod', 'cid', 'self-referential'],
 	},
 	'v-measure': {
@@ -552,5 +592,56 @@ export const GLOSSARY = {
 		term: 'Statistical power', family: 'statistics',
 		short: 'The chance a test detects a real difference. With few cells or one run per cell, small differences usually go undetected; 32 cells with five seeds each detect moderate ones, as the primary analysis shows.',
 		source: '§IV-I, §VII', see: ['p-value', 'win-tie-loss'],
+	},
+
+	// ---- choosing "our best" for the practitioner study (internal rating)
+	'reference-free': {
+		term: 'Reference-free measures', family: 'internal rating',
+		short: 'Measures computed from a decomposition and the code alone, without the human reference. The pruning for the internal rating uses six.',
+		body: () => html`<div>${List([
+			html`structure: <${Term} k="cmod" />, <${Term} k="cid" /> (higher is better)`,
+			html`domain: <${Term} k="dtp" />, <${Term} k="di" />, <${Term} k="bcp" />`,
+			html`size balance: <${Term} k="mf" />, the heuristic the workflow itself uses`,
+		])}${P(html`<${Term} k="c2c" /> is not one of them: it measures closeness to the human reference, which the practitioners will see next to our decomposition, so choosing by it would bias that comparison.`)}</div>`,
+		source: 'internal-rating pool (metric-shortlist.md)', see: ['pareto-front', 'cmod', 'mf'],
+	},
+	'pareto-front': {
+		term: 'Pareto front', family: 'internal rating',
+		short: 'The decompositions that no other one beats on every measure at once. A decomposition is dropped only if another is at least as good on all measures and better on at least one.',
+		body: () => html`<div>
+			${P('Two measures, three decompositions (illustrative numbers):')}
+			${Table(['', 'CMod', 'CiD', 'on the front?'], [['A', '70', '90', 'yes'], ['B', '65', '95', 'yes: better CiD than A'], ['C', '60', '85', 'no: A is better on both']], { align: ['left', 'right', 'right', 'left'], size: 18 })}
+			${P('Neither A nor B wins on both, so no single best exists and both stay. With six measures, being best on just one is enough to stay, which is why a system with many different decompositions (7ep Demo, 17) keeps all of them at this step.')}</div>`,
+		source: 'internal-rating pool (build_pool.py)', see: ['reference-free', 'pareto'],
+	},
+	'class-moves': {
+		term: 'Class moves', family: 'internal rating',
+		short: 'How many classes must move to turn one decomposition into another: a distance between two decompositions.',
+		body: () => List([
+			'Pair the services of the two decompositions one to one, choosing the pairing that keeps the most classes in place (the Hungarian algorithm finds it; a service without a partner pairs with an empty one). Service names play no part.',
+			'Every class that is not in its partner service has to move. Their number is the distance.',
+			'Two or fewer moves: the decompositions are near-copies.',
+		], { ordered: true }),
+		example: () => html`<${ToyMoves} />`,
+		source: 'internal-rating pool (build_pool.py)', see: ['near-copy', 'support'],
+	},
+	'near-copy': {
+		term: 'Near-copies and the representative', family: 'internal rating',
+		short: 'Decompositions at most two class moves apart are near-copies. A group of near-copies is shown once, by its most frequent member: the representative.',
+		body: () => html`<div>${List([
+			'Sort the decompositions by how many runs produced them (ties: the one produced by more models first).',
+			'Take the first one not yet in a group: it becomes a representative.',
+			'Every remaining decomposition within two class moves of the representative (not of other members) joins its group.',
+			'Repeat until every decomposition is in a group.',
+		], { ordered: true })}
+			${P('In the shop example of class moves: X (6 runs) is taken first and absorbs Y (1 move), so the group X has support 8. Z is two moves from Y but three from X, and only the distance to the representative counts, so Z forms a group of its own, with support 1: a one-off.', { fontSize: 19 })}
+			${Note('The representative is the most frequent member, not the best-scoring one. A near-copy can be slightly better on some measure, but it is at most two classes away. The grouping is greedy: a decomposition joins the first group that reaches it.')}</div>`,
+		source: 'internal-rating pool (build_pool.py)', see: ['class-moves', 'support'],
+	},
+	support: {
+		term: 'Support', family: 'internal rating',
+		short: 'The number of runs behind a group of near-copies: the representative\'s runs plus those of the near-copies it absorbed.',
+		body: () => html`<div>${P('A group with support 1 is a one-off: a single run of a single model produced it, and no other run produced it or anything within two class moves of it. It is unlikely to come back if the workflow runs again, so it does not show what the workflow typically does, and it is dropped.')}${P('Support also orders the groups for the cap of three per system (ties: more models). It is a proxy for "typical", not for quality: quality is what the raters judge.')}</div>`,
+		source: 'internal-rating pool (build_pool.py)', see: ['near-copy', 'class-moves'],
 	},
 }

@@ -14,70 +14,83 @@ const idx = (scene) => SLIDES.findIndex((s) => s.scene === scene)
 const Caption = ({ y = 930, children, still, on = true, delay = 0, size = 34 }) => html`<div style=${{ ...box(120, y, 1680, 60), textAlign: 'center', fontFamily: F.hand, fontSize: size, color: C.ink, ...reveal(on, still, { delay }) }}>${children}</div>`
 const KIND = { LLM: { fill: '#e4f4ec', stroke: '#2e9e6e' }, Tool: { fill: '#fbeaf2', stroke: '#c0578e' }, Hybrid: { fill: '#e4eefa', stroke: '#2f6fb5' }, '–': { fill: 'rgba(255,255,255,0.4)', stroke: '#9a948a' } }
 
-// ------------------------------------------------------------------ III-A · goal and questions
-const RQ_SLIDES = { RQ1: 'p4-rq1-main', RQ2: 'p4-rq2', RQ3: 'p4-rq3', RQ4: 'p4-rq4' }
+// ------------------------------------------------------------------ research questions (combined draft)
+// GQM was dropped on 24 Nov (an approach paper, not an empirical study); the wording below is the
+// combined Overleaf draft's, where RQ4 became the practitioner study (26 Nov).
+const RQ_SLIDES = { RQ1: 'p4-rq1-main', RQ2: 'p4-rq2', RQ3: 'p4-rq3', RQ4: 'p4-rq4-study' }
+const RQS = [
+	{ id: 'RQ1', name: 'Quality', q: "How do the workflow's decompositions compare with those of alternative approaches in design quality and similarity to the reference?" },
+	{ id: 'RQ2', name: 'Reliability', q: 'How reliably do the approaches produce valid and stable decompositions across repeated runs?' },
+	{ id: 'RQ3', name: 'Cost', q: 'What is the token cost of the workflow compared with alternative approaches, and how is it distributed across its stages?' },
+	{ id: 'RQ4', name: 'Practitioner perception', q: "How do practitioners judge the usefulness and adoptability of the workflow's decompositions?", note: 'wording open: the 26 Nov meeting asked for "perceived quality" with named criteria' },
+]
 export function GqmScene({ b, still }) {
 	const B = still ? 1 : b
 	const go = useGo()
-	const facets = [['analyze', 'an agentic LLM workflow for monolith-to-microservice decomposition'], ['for the purpose of', 'evaluating whether it produces sound, valid and affordable decompositions'], ['with respect to', 'design quality, reference similarity, validity, stability, token cost'], ['from the viewpoint of', 'software architects and researchers'], ['in the context of', 'four open-source Java monoliths and four LLMs']]
-	const rqs = PAPER.rqs.map((t) => { const m = t.match(/^(RQ\d) \(([^)]+)\): (.*)$/); return { id: m[1], label: m[1].replace('RQ', 'Q'), name: m[2], q: m[3] } })
 	return html`<${Stage} still=${still}>
-		<div style=${{ ...box(110, 245, 1700, 330) }}>
-			<div style=${{ fontFamily: F.hand, fontSize: 30, color: C.red, marginBottom: 10 }}>the goal, in <${Term} k="gqm">GQM</${Term}> form <${Cite} k="basili1994gqm" /></div>
-			${facets.map(([a, t], i) => html`<div key=${a} style=${{ display: 'flex', gap: 22, alignItems: 'baseline', marginBottom: 8, ...reveal(true, still, { delay: 90 * i }) }}>
-				<div style=${{ width: 300, flex: 'none', textAlign: 'right', fontFamily: F.hand, fontSize: 26, color: C.dim }}>${a}</div>
-				<div style=${{ fontFamily: F.hand, fontSize: 28, color: C.ink, whiteSpace: 'nowrap' }}>${t}</div></div>`)}
+		<div style=${{ ...box(110, 250, 1700, 120) }}>
+			<div style=${{ fontFamily: F.hand, fontSize: 36, color: C.ink }}>an approach paper, framed as design science: investigate the problem → design the workflow → validate it</div>
+			<div style=${{ fontFamily: F.sans, fontSize: 20, color: C.dim, marginTop: 10 }}>The earlier goal in GQM form was dropped on 24 Nov. RQ1–RQ3 are answered by the runs; RQ4 by the planned practitioner study.</div>
 		</div>
-		<div style=${{ ...box(110, 610, 1700, 330), display: 'flex', gap: 22, ...reveal(B >= 1, still) }}>
-			${rqs.map((r) => html`<div key=${r.id} ...${SHIELD} class="tp-btn" onClick=${(e) => { e.stopPropagation(); if (idx(RQ_SLIDES[r.id]) >= 0) go(idx(RQ_SLIDES[r.id])) }}
-				style=${{ flex: 1, pointerEvents: 'all', cursor: 'pointer', border: `2.5px solid ${C.ink}`, borderRadius: 18, padding: '16px 20px', background: '#fffdf8', position: 'relative' }}>
-				<div style=${{ fontFamily: F.hand, fontSize: 40, color: C.red }}>${r.label} · ${r.name}</div>
-				<div style=${{ fontFamily: F.sans, fontSize: 19, lineHeight: 1.45, marginTop: 6 }}>${r.q}</div>
-				<div style=${{ position: 'absolute', bottom: 12, right: 18, fontFamily: F.sans, fontSize: 15, color: C.dim }}>${idx(RQ_SLIDES[r.id]) >= 0 ? `answer: slide ${idx(RQ_SLIDES[r.id]) + 1} →` : ''}</div></div>`)}
+		<div style=${{ ...box(110, 420, 1700, 470), display: 'flex', gap: 22, ...reveal(B >= 1, still) }}>
+			${RQS.map((r) => html`<div key=${r.id} ...${SHIELD} class="tp-btn" onClick=${(e) => { e.stopPropagation(); if (idx(RQ_SLIDES[r.id]) >= 0) go(idx(RQ_SLIDES[r.id])) }}
+				style=${{ flex: 1, pointerEvents: 'all', cursor: 'pointer', border: `2.5px ${r.note ? 'dashed' : 'solid'} ${r.id === 'RQ4' ? C.red : C.ink}`, borderRadius: 18, padding: '18px 22px', background: '#fffdf8', position: 'relative' }}>
+				<div style=${{ fontFamily: F.hand, fontSize: 40, color: C.red }}>${r.id}</div>
+				<div style=${{ fontFamily: F.hand, fontSize: 32, lineHeight: 1.1 }}>${r.name}</div>
+				<div style=${{ fontFamily: F.sans, fontSize: 19, lineHeight: 1.45, marginTop: 12 }}>${r.q}</div>
+				${r.note && html`<div style=${{ fontFamily: F.sans, fontSize: 16, lineHeight: 1.4, color: C.red, marginTop: 12 }}>${r.note}</div>`}
+				<div style=${{ position: 'absolute', bottom: 12, right: 18, fontFamily: F.sans, fontSize: 15, color: C.dim }}>${idx(RQ_SLIDES[r.id]) >= 0 ? `slide ${idx(RQ_SLIDES[r.id]) + 1} →` : ''}</div></div>`)}
 		</div>
-		<${SlideSource}>§IV-A</${SlideSource}>
+		<${SlideSource}>combined Overleaf draft (research method) · meetings 24 and 26 Nov</${SlideSource}>
 	</${Stage}>`
 }
 
-// ------------------------------------------------------------------ III-B · three principles
+// ------------------------------------------------------------------ the workflow · four design principles
+// Follows the design principles of the combined Overleaf draft's workflow section.
 export function PrinciplesScene({ b, still }) {
-	const B = still ? 2 : b
+	const B = still ? 1 : b
 	const items = [
-		['Separate interpretation from decision', html`LLMs interpret: summarise code, infer business meaning, propose boundaries. Code checks, scores, chooses and improves, because <${Term} k="self-correction">LLM self-critique</${Term}> without external feedback is unreliable <${Cite} keys=${['huang2024cannot', 'kamoi2024selfcorrection']} />.`],
-		['Consider alternatives before deciding', html`Three candidates from different <${Term} k="strategies">perspectives</${Term}>, so the trade-off between them is explicit rather than hidden in one answer.`],
-		['Never look at the answer', html`No component that produces or selects a decomposition can see the <${Term} k="reference" /> or any metric derived from it. Reference-based evaluation happens only after the result is frozen.`],
+		['Every boundary cites its evidence', html`The LLM's views, capabilities and candidates are treated as unverified. Each service cites, by identifier, the code elements or views it rests on (the <${Term} k="evidence-pack">evidence pack</${Term}>). <${Term} k="repair">Repair</${Term}> removes made-up identifiers, and a service that cites nothing is not admissible, so an architect can trace every boundary. Not checked: whether the evidence justifies it.`],
+		['The LLM proposes, code decides', html`The LLM supplies what no dependency graph records: roles, business capabilities, and three candidates built with different <${Term} k="strategies">strategies</${Term}>. Deterministic code selects one and improves it with moves that raise CMod, CiD or MF and lower none. No metric goes back to an LLM, and no LLM judges the candidates: LLM judges favour their own output <${Cite} k="panickssery2024selfpreference" />.`],
+		['Never look at the answer', html`Selection and refinement use only what the code gives. Measures that need the <${Term} k="reference">reference</${Term}>, such as <${Term} k="c2c">C2C</${Term}>, are computed after the output is fixed, and no prompt mentions the reference or the number of services. Two design choices do bound the size: three to ten capabilities, at least three services.`],
+		['Every token is accounted for', html`The controller records every LLM call with its input and output tokens, in the order the components make them, so the cost of a run can be split by component (RQ3). The same record lets the deterministic stages be rerun on recorded LLM answers (<${Term} k="replay">replay</${Term}>), with identical results.`],
 	]
 	return html`<${Stage} still=${still}>
-		${items.map(([t, s], i) => html`<div key=${t} style=${{ ...box(110 + i * 575, 280, 545, 560), ...reveal(B >= i, still, { delay: 0 }) }}>
-			<div style=${{ ...box(0, 0, 545, 560), border: `2.5px solid ${i === 2 ? C.red : C.ink}`, borderRadius: 20, background: '#fffdf8' }} />
-			<div style=${{ position: 'absolute', left: 28, top: 18, fontFamily: F.hand, fontSize: 90, color: i === 2 ? C.red : C.faint, lineHeight: 1 }}>${i + 1}</div>
-			<div style=${{ position: 'absolute', left: 28, top: 120, right: 24, fontFamily: F.hand, fontSize: 40, lineHeight: 1.15 }}>${t}</div>
-			<div style=${{ position: 'absolute', left: 28, top: 250, right: 26, fontFamily: F.sans, fontSize: 22, lineHeight: 1.5 }}>${s}</div></div>`)}
-		<${SlideSource}>§III-A</${SlideSource}>
+		${items.map(([t, s], i) => html`<div key=${t} style=${{ ...box(110 + i * 430, 270, 410, 680), ...reveal(B >= (i < 2 ? 0 : 1), still, { delay: (i % 2) * 120 }) }}>
+			<div style=${{ ...box(0, 0, 410, 680), border: `2.5px solid ${i === 2 ? C.red : C.ink}`, borderRadius: 20, background: '#fffdf8' }} />
+			<div style=${{ position: 'absolute', left: 24, top: 14, fontFamily: F.hand, fontSize: 80, color: i === 2 ? C.red : C.faint, lineHeight: 1 }}>${i + 1}</div>
+			<div style=${{ position: 'absolute', left: 24, top: 104, right: 20, fontFamily: F.hand, fontSize: 36, lineHeight: 1.12 }}>${t}</div>
+			<div style=${{ position: 'absolute', left: 24, top: 210, right: 22, fontFamily: F.sans, fontSize: 19.5, lineHeight: 1.5 }}>${s}</div></div>`)}
+		<${SlideSource}>combined Overleaf draft · the workflow · design principles</${SlideSource}>
 	</${Stage}>`
 }
 
-// ------------------------------------------------------------------ III-B · the roles (Table III)
+// ------------------------------------------------------------------ the workflow · its components
+const COMPONENTS = [
+	['Architectural Evidence Constructor', 'Hybrid', '1', 'facts from the code (classes, packages, typed dependencies) plus five architectural views from the LLM; every element gets an identifier', 'evidence pack', 'evidence-pack'],
+	['Domain Knowledge Extractor', 'LLM', '1', 'three to ten business capabilities, and the capability of each class with a confidence', 'capability map', 'capability-map'],
+	['Decomposition Generator', 'Hybrid', '3', 'three candidates (dependency-first, domain-first, balanced); repair makes each complete', 'three complete candidates', 'strategies'],
+	['Decomposition Evaluator', 'Tool', '0', 'sets aside candidates that break structural constraints; selects by a score of CMod, CiD and MF', 'selected candidate, flags', 'composite'],
+	['Decomposition Refiner', 'Tool', '0', 'moves single classes between services: only moves that lower none of CMod, CiD, MF; at most five rounds', 'refined decomposition, list of moves', 'local-search'],
+	['Process Controller', 'Tool', '0', 'runs the components in a fixed order and records the run: configuration, every artifact, every LLM call', 'the run record', 'replay'],
+	['Blinded Evaluator', 'Tool', '0', 'only after the output is fixed: C2C against the reference, and DTP, DI, BCP; never passed back', 'evaluation report', 'blinded-evaluation'],
+]
 export function RolesScene({ still }) {
-	const rows = AGENTS_TABLE.rows
-	const detail = {
-		'Architectural Evidence Constructor': 'evidence-pack', 'Domain Knowledge Extractor': 'capability-map', 'Decomposition Generator': 'strategies',
-		'Decomposition Evaluator': 'composite', 'Decomposition Refiner': 'local-search', 'Process Controller': 'oracle-firewall',
-	}
+	const top = (i) => 285 + i * 86 + (i === 6 ? 22 : 0)
 	return html`<${Stage} still=${still}>
 		<div style=${{ ...box(110, 240, 1700, 40), display: 'flex', fontFamily: F.sans, fontSize: 17, fontWeight: 700, color: C.dim }}>
-			<div style=${{ width: 430 }}>agent</div><div style=${{ width: 150 }}>kind</div><div style=${{ width: 110 }}>LLM calls</div><div style=${{ width: 560 }}>responsibility</div><div>output</div></div>
-		${rows.map((r, i) => {
-			const k = KIND[r[1]] ?? KIND['–']
-			return html`<div key=${r[0]} style=${{ ...box(110, 285 + i * 92, 1700, 80), display: 'flex', alignItems: 'center', background: k.fill, border: `2.5px ${r[1] === '–' ? 'dashed' : 'solid'} ${k.stroke}`, borderRadius: 14, padding: '0 18px', boxSizing: 'border-box', ...reveal(true, still, { delay: 70 * i }) }}>
-				<div style=${{ width: 412, fontFamily: F.hand, fontSize: 25, lineHeight: 1.1 }}>${detail[r[0]] ? html`<${Term} k=${detail[r[0]]}>${r[0]}</${Term}>` : r[0]}</div>
+			<div style=${{ width: 430 }}>component</div><div style=${{ width: 150 }}>kind</div><div style=${{ width: 110 }}>LLM calls</div><div style=${{ width: 640 }}>responsibility</div><div>output</div></div>
+		${COMPONENTS.map((r, i) => {
+			const k = KIND[r[1]], blind = i === 6
+			return html`<div key=${r[0]} style=${{ ...box(110, top(i), 1700, 76), display: 'flex', alignItems: 'center', background: blind ? 'rgba(255,255,255,0.5)' : k.fill, border: `2.5px ${blind ? 'dashed' : 'solid'} ${blind ? C.red : k.stroke}`, borderRadius: 14, padding: '0 18px', boxSizing: 'border-box', ...reveal(true, still, { delay: 70 * i }) }}>
+				<div style=${{ width: 412, fontFamily: F.hand, fontSize: 25, lineHeight: 1.1 }}><${Term} k=${r[5]}>${r[0]}</${Term}></div>
 				<div style=${{ width: 150, fontFamily: F.sans, fontSize: 19, fontWeight: 600, color: k.stroke }}>${r[1]}</div>
 				<div style=${{ width: 110, fontFamily: F.sans, fontSize: 24, fontWeight: 700 }}>${r[2]}</div>
-				<div style=${{ width: 560, fontFamily: F.sans, fontSize: 18, lineHeight: 1.35 }}>${r[3]}</div>
+				<div style=${{ width: 640, fontFamily: F.sans, fontSize: 17.5, lineHeight: 1.32 }}>${r[3]}</div>
 				<div style=${{ flex: 1, fontFamily: F.sans, fontSize: 17, color: C.dim, lineHeight: 1.35 }}>${r[4]}</div></div>`
 		})}
-		<div style=${{ ...box(110, 935, 1400, 66), fontFamily: F.sans, fontSize: 18, lineHeight: 1.4, color: C.dim }}>Each component has one responsibility and talks to the others only through validated artifacts: an <${Term} k="agent" /> in this work's sense. The order is fixed, so this is an <${Term} k="agentic-workflow" />.</div>
-		<${SlideSource}>Table III · §III-B</${SlideSource}>
+		<div style=${{ ...box(110, 930, 1700, 66), fontFamily: F.sans, fontSize: 18, lineHeight: 1.4, color: C.dim }}>Each component has one responsibility and passes a recorded artifact to the next. No LLM decides which step comes next: an <${Term} k="agentic-workflow">agentic workflow</${Term}>, not an <${Term} k="autonomous-agent">autonomous agent</${Term}> like OpenCode. An answer that cannot be parsed is asked for once more. The blinded evaluator sits outside the workflow.</div>
+		<${SlideSource}>combined Overleaf draft · the workflow</${SlideSource}>
 	</${Stage}>`
 }
 

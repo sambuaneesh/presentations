@@ -6,6 +6,7 @@ import { GqmScene, PrinciplesScene, RolesScene, AlgorithmScene, ALG_BEATS, Firew
 import { EvolutionScene, BaselinesScene, ExecutionScene, ExampleScene } from './scenes/part3.js'
 import { CollectionScene, Rq1MainScene, Rq1PairedScene, Rq1ToolsScene, Rq2Scene, Rq3Scene, Rq4Scene, Rq4OtherScene } from './scenes/partx.js'
 import { BuysScene, LessonsScene, ImplicationsScene, ThreatsScene, ConclusionScene, StudiesScene, NotAdoptedScene, ReproduceScene, RefsScene, GlossaryScene } from './scenes/part5.js'
+import { StudyScene, FunnelScene, RatingScene } from './scenes/team.js'
 import { AgenticTrace, AGENTIC_BEATS } from './trace/agentic.js'
 import { SLIDES } from './deck.js'
 import { Compass } from './nav.js'
@@ -52,10 +53,10 @@ const SCENES = {
 	'p1-llm': { name: 'LLMs for decomposition', beats: 1, render: LlmScene },
 	'p1-agents': { name: 'Agents vs workflows', beats: 2, render: AgentsScene },
 	'p1-position': { name: 'Positioning', beats: 0, render: PositionScene },
-	'p2-gqm': { name: 'Goal and questions', beats: 1, render: GqmScene },
-	'p2-principles': { name: 'Three principles', beats: 2, render: PrinciplesScene },
+	'p2-gqm': { name: 'Research questions', beats: 1, render: GqmScene },
+	'p2-principles': { name: 'Four design principles', beats: 1, render: PrinciplesScene },
 	'p2-trace': { name: 'The workflow, traced live', beats: AGENTIC_BEATS, render: AgenticTrace },
-	'p2-roles': { name: 'The roles', beats: 0, render: RolesScene },
+	'p2-roles': { name: 'The components', beats: 0, render: RolesScene },
 	'p2-algorithm': { name: 'Algorithm 1', beats: ALG_BEATS, render: AlgorithmScene },
 	'p2-firewall': { name: 'Oracle firewall', beats: 4, render: FirewallScene },
 	'p2-design': { name: 'Experiment design', beats: 2, render: DesignScene },
@@ -71,8 +72,11 @@ const SCENES = {
 	'p4-rq1-tools': { name: 'Q1 tools', beats: 1, render: Rq1ToolsScene },
 	'p4-rq2': { name: 'Q2', beats: 2, render: Rq2Scene },
 	'p4-rq3': { name: 'Q3', beats: 2, render: Rq3Scene },
-	'p4-rq4': { name: 'Q4 ablation', beats: 2, render: Rq4Scene },
-	'p4-rq4-other': { name: 'Q4 other', beats: 2, render: Rq4OtherScene },
+	'p4-rq4-study': { name: 'RQ4 practitioner study', beats: 2, render: StudyScene },
+	'p4-rq4-funnel': { name: 'RQ4 choosing our best', beats: 2, render: FunnelScene },
+	'p4-rq4-rating': { name: 'RQ4 internal rating', beats: 2, render: RatingScene },
+	'p4-rq4': { name: 'Cut: self-referential scoring', beats: 2, render: Rq4Scene },
+	'p4-rq4-other': { name: 'Cut: refinement, transfer', beats: 2, render: Rq4OtherScene },
 	'p5-buys': { name: 'What it buys', beats: 2, render: BuysScene },
 	'p5-lessons': { name: 'Five lessons', beats: 0, render: LessonsScene },
 	'p5-implications': { name: 'Implications', beats: 1, render: ImplicationsScene },

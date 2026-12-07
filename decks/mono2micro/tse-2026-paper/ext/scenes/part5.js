@@ -15,7 +15,7 @@ export function BuysScene({ b, still }) {
 	const B = still ? 2 : b
 	const v = EXT.validity_per_model_8x5, m8 = Object.keys(v), fin = m8.reduce((a, m) => [a[0] + v[m].Final.valid, a[1] + v[m].Final.attempts], [0, 0])
 	const yes = [html`a complete assignment, guaranteed <${Term} k="repair">by construction</${Term}> (${fin[0]} of ${fin[1]} runs valid)`, `a third fewer tokens, cheaper than single-shot in ${EXT.tokens_8_models_5reps_all_recorded.final_vs_80k.losses} of ${EXT.tokens_8_models_5reps_all_recorded.final_vs_80k.n_cells} cells`, 'modest design gains: BCP and DI higher, CMod higher (partly by construction)', 'up to three explicit alternatives and a complete audit trail']
-	const no = ['decompositions closer to the developers\' reference', 'more repeatable results', 'valid output with every model', 'faster runs: whole workflow runs take longer']
+	const no = ['decompositions closer to the developers\' reference', 'more repeatable results', 'valid output with every model']
 	const drawer = { title: 'What the agentic organisation buys', kicker: '§VI-A', tabs: [{ id: 'text', label: 'The argument', render: () => html`<div>${body('sc:disc-buys')}</div>` }], source: 'Source: §VI-A.' }
 	return html`<${Stage} still=${still}>
 		<div style=${{ ...box(110, 260, 820, 560) }}>

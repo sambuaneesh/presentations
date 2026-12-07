@@ -88,9 +88,9 @@ const QUESTIONS = {
 	p1: 'What is the problem, and what already exists?',
 	p2: 'How does the workflow work, and how is it tested?',
 	p3: 'Which design experiments shaped it?',
-	p4: 'Quality, reliability, cost, design: Q1–Q4',
+	p4: 'Quality, reliability, cost (RQ1–RQ3); practitioners (RQ4, planned)',
 	p5: 'What it buys, what it does not, and what could be wrong',
-	p6: 'The studies and trials behind this work',
+	p6: 'The studies and trials behind this work, and what was cut from the paper',
 }
 
 export function MapScene({ still }) {
